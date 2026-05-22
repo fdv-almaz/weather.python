@@ -1,76 +1,76 @@
 # CLAUDE.md
 
-Этот файл содержит рекомендации для Claude Code (claude.ai/code) при работе с кодом в этом репозитории.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Описание проекта
+## Project Overview
 
-Простое приложение на Python для определения местоположения пользователя и получения информации о текущей погоде. Приложение пытается использовать macOS CoreLocation для получения GPS координат, а при недоступности переходит на определение геопозиции по IP-адресу. Данные о погоде получаются из API Open-Meteo.
+A simple Python weather application that determines the user's location and displays current weather information. The app attempts to use macOS CoreLocation for GPS coordinates, falling back to IP-based geolocation. Weather data comes from the Open-Meteo API.
 
-## Запуск приложения
+## Running the Application
 
 ```bash
-# Запустить приложение погоды
+# Run the weather app
 python3 weather_app.py
 
-# Или сделать исполняемым и запустить напрямую
+# Or make it executable and run directly
 ./weather_app.py
 ```
 
-## Структура проекта
+## Project Structure
 
-- **weather_app.py** — Единственная точка входа, содержащая всю логику приложения
+- **weather_app.py** — Single entry point containing all application logic
 
-Приложение организовано в функциональные блоки:
-- Определение геопозиции (GPS через CoreLocation, затем IP-адрес как резервный вариант)
-- Интеграция с Weather API (Open-Meteo)
-- Расшифровка кодов погоды (коды WMO в описания)
-- Основной цикл координации
+The app is organized into functional sections:
+- Location detection (GPS via CoreLocation, then IP-based fallback)
+- Weather API integration (Open-Meteo)
+- Weather code decoding (WMO weather codes to descriptions)
+- Main orchestration loop
 
-## Зависимости
+## Dependencies
 
-Приложение требует:
-- **requests** — библиотека для HTTP запросов
-- **pyobjc-framework-CoreLocation** — привязки macOS CoreLocation (опционально, для поддержки GPS)
+The application requires:
+- **requests** — HTTP library for API calls
+- **pyobjc-framework-CoreLocation** — macOS CoreLocation bindings (optional, for GPS support)
 
-macOS CoreLocation опционален: приложение корректно переходит на определение по IP-адресу, если привязки CoreLocation недоступны.
+macOS CoreLocation is optional: the app gracefully falls back to IP-based geolocation if the CoreLocation bindings are not available.
 
-## Ключевые детали реализации
+## Key Implementation Details
 
-**Поток определения геопозиции:**
-1. Попытка получить GPS через `CLLocationManager` (только macOS)
-   - Требует разрешение пользователя (Параметры системы → Геопозиция для терминала)
-   - Коды статуса авторизации: 0 = не определен, 3 = запрещен
-2. Если GPS недоступен или нет разрешения, используется определение по IP через `ipapi.co`
-3. Возвращает объект с широтой, долготой и метаданными
+**Location Detection Flow:**
+1. Attempt GPS via `CLLocationManager` (macOS only)
+   - Requires user permission (System Preferences → Geolocation for terminal)
+   - Auth status codes: 0 = not determined, 3 = denied
+2. If GPS unavailable or missing permission, use IP-based geolocation via `ipapi.co`
+3. Returns location object with latitude, longitude, and metadata
 
 **Weather API:**
-- Использует бесплатный API Open-Meteo (без аутентификации)
-- Запрашивает: температуру, влажность, код погоды, скорость ветра
-- Автоматическое определение часового пояса по координатам
+- Uses Open-Meteo free API (no authentication required)
+- Requests: temperature, humidity, weather code, wind speed
+- Auto timezone detection based on coordinates
 
-**Расшифровка кодов погоды:**
-- Использует стандарт WMO для кодов погоды (коды 0-99)
-- Коды соответствуют описаниям типа "Ясно", "Дождь", "Гроза"
-- Неизвестные коды по умолчанию обозначаются как "Неизвестно"
+**Weather Code Decoding:**
+- Uses WMO weather code standard (codes 0-99)
+- Codes map to descriptions like "Ясно", "Дождь", "Гроза"
+- Unknown codes default to "Неизвестно"
 
-## Примечания разработчика
+## Development Notes
 
-- Приложение написано полностью на русском языке (комментарии, вывод для пользователя, имена переменных)
-- Обработка ошибок использует try/except с понятными пользователю сообщениями и эмодзи
-- Нет внешних файлов конфигурации; API-адреса жестко закодированы и используют стабильные бесплатные сервисы
-- Скрипт исполняемый (shebang: `#!/usr/bin/env python3`)
+- The application is written entirely in Russian (comments, user-facing output, variable names)
+- Error handling uses try/except with user-friendly messages and emoji indicators
+- No external configuration files; hardcoded API endpoints are stable free services
+- The script is executable (shebang: `#!/usr/bin/env python3`)
 
-## Поведение, специфичное для macOS
+## macOS-Specific Behavior
 
-Приложение оптимизировано для macOS, но работает на любой платформе:
-- На macOS: пытается получить доступ к точному местоположению пользователя через CoreLocation
-- На других платформах: автоматически переходит на определение по IP (CORELOCATION_AVAILABLE = False)
-- Определение по IP предоставляет город, страну и часовой пояс в дополнение к координатам
+The app is optimized for macOS but works on any platform:
+- On macOS: attempts to access user's precise location via CoreLocation
+- On other platforms: silently falls back to IP-based detection (CORELOCATION_AVAILABLE = False)
+- IP geolocation provides city, country, and timezone information in addition to coordinates
 
-## Тестирование приложения
+## Testing the Application
 
-При тестировании:
-1. На macOS убедитесь, что разрешение на геопозицию выдано для терминала/Python
-2. Ожидайте задержки сети (запросы к `ipapi.co` и `open-meteo.com`)
-3. Определение по IP может быть менее точным, чем GPS; используйте известные координаты для проверки обработки API
-4. Коды погоды можно тестировать с известными условиями в соответствии со стандартом WMO
+When testing:
+1. If running on macOS, ensure location permission is granted to terminal/Python
+2. Expect network latency (requests to `ipapi.co` and `open-meteo.com`)
+3. IP-based location may be less accurate than GPS; use known coordinates to verify API handling
+4. Weather codes can be tested with known conditions against the WMO weather code standard
